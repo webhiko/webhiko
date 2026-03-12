@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WebHiko — Одностраничники</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Outfit:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --c1:#aaaaaa; --c2:#bbbbbb; --c3:#cccccc; --c4:#dddddd; --c5:#eeeeee;
+  --blue:#778da9; --bg:#f4f5f7; --white:#fafbfc; --dark:#1c2230; --ink:#2e3547;
+  --r-card:30px;
+  --r-btn:15px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:'Outfit',sans-serif;font-weight:300;overflow-x:hidden;cursor:none}
+
+/* cursor */
+#cu{width:7px;height:7px;background:var(--blue);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transition:transform .2s}
+#cu2{width:24px;height:24px;border:1px solid var(--c3);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transition:border-color .3s}
+
+::-webkit-scrollbar{width:2px}
+::-webkit-scrollbar-thumb{background:var(--c3);border-radius:2px}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:26px 52px;transition:all .4s;
+}
+nav.s{
+  background:rgba(244,245,247,.88);backdrop-filter:blur(20px);
+  padding:16px 52px;border-bottom:1px solid rgba(119,141,169,.1);
+}
+.logo{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:400;letter-spacing:4px;color:var(--ink);text-decoration:none}
+.logo b{color:var(--blue);font-weight:400}
+nav ul{list-style:none;display:flex;gap:32px}
+nav ul a{color:var(--ink);text-decoration:none;font-size:10.5px;letter-spacing:2.5px;text-transform:uppercase;font-weight:300;opacity:.42;transition:opacity .5s cubic-bezier(.22,1,.36,1),color .5s cubic-bezier(.22,1,.36,1);cursor:none}
+nav ul a:hover{opacity:1;color:var(--blue)}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:0 52px;
+  text-align:center;
+  position:relative;overflow:hidden;
+}
+
+.h-tag{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  font-size:9.5px;letter-spacing:4px;text-transform:uppercase;
+  color:var(--blue);margin-bottom:36px;
+  opacity:0;animation:up .8s .2s forwards;
+}
+.h-tag::before,.h-tag::after{content:'';width:24px;height:1px;background:var(--blue)}
+
+.h-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(52px,7vw,100px);
+  font-weight:300;line-height:1.04;letter-spacing:-1px;
+  opacity:0;animation:up .8s .4s forwards;
+}
+.h-title em{font-style:italic;color:var(--blue)}
+.h-title .thin{
+  display:block;font-size:.38em;font-weight:300;font-style:normal;
+  letter-spacing:7px;color:var(--c3);margin-top:12px;
+  font-family:'Outfit',sans-serif;text-transform:uppercase;
+}
+
+.h-desc{
+  margin-top:30px;max-width:380px;
+  font-size:13.5px;line-height:1.85;color:var(--c1);font-weight:300;
+  opacity:0;animation:up .8s .6s forwards;
+  margin-left:auto;margin-right:auto;
+}
+
+.h-actions{
+  margin-top:48px;display:flex;align-items:center;justify-content:center;gap:24px;
+  opacity:0;animation:up .8s .8s forwards;
+}
+.btn-main{
+  background:var(--blue);color:var(--white);
+  padding:13px 34px;border-radius:var(--r-btn);
+  font-size:10.5px;letter-spacing:3px;text-transform:uppercase;
+  text-decoration:none;font-weight:400;
+  transition:background .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1);cursor:none;display:inline-block;
+}
+.btn-main:hover{background:var(--dark);transform:translateY(-3px)}
+.btn-ghost{
+  font-size:10.5px;letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--ink);opacity:.38;text-decoration:none;
+  display:inline-flex;align-items:center;gap:8px;
+  cursor:none;transition:opacity .5s cubic-bezier(.22,1,.36,1);
+}
+.btn-ghost::after{content:'→';font-size:15px;transition:margin .5s cubic-bezier(.22,1,.36,1)}
+.btn-ghost:hover{opacity:.9}
+.btn-ghost:hover::after{margin-left:5px}
+
+/* speed lines */
+.sl{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.sl span{
+  position:absolute;height:1px;
+  background:linear-gradient(to right,transparent,rgba(119,141,169,.07),transparent);
+  animation:lf 4s ease-in-out infinite;
+}
+@keyframes lf{0%,100%{opacity:0;transform:scaleX(.5)}50%{opacity:1;transform:scaleX(1)}}
+
+/* ── DIVIDER ── */
+.dv{
+  display:flex;align-items:center;gap:20px;
+  max-width:1180px;margin:80px auto 52px;
+  padding:0 52px;width:100%;
+  opacity:0;transition:opacity .8s;
+}
+.dv.v{opacity:1}
+.dv-line{flex:1;height:1px;background:rgba(119,141,169,.14)}
+.dv-lbl{font-size:8.5px;letter-spacing:4px;text-transform:uppercase;color:var(--c3)}
+
+/* ── BENTO ── */
+.bento{
+  max-width:1180px;margin:0 auto;
+  padding:0 52px 100px;
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  gap:10px;
+  width:100%;
+}
+
+/* base card */
+.card{
+  background:var(--white);
+  border-radius:var(--r-card);
+  overflow:hidden;
+  position:relative;
+  cursor:none;
+  opacity:0;transform:translateY(22px);
+  transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1),box-shadow .6s cubic-bezier(.22,1,.36,1);
+}
+.card.v{opacity:1;transform:translateY(0)}
+.card:not(.flat):hover{
+  transform:translateY(-5px);
+  box-shadow:0 18px 52px rgba(28,34,48,.07);
+}
+.card.v:not(.flat):hover{
+  transform:translateY(-5px);
+}
+
+.cb{padding:28px;height:100%;display:flex;flex-direction:column}
+.ce{font-size:8.5px;letter-spacing:3px;text-transform:uppercase;color:var(--blue);margin-bottom:11px;opacity:.75}
+.ch{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400;line-height:1.25;color:var(--ink)}
+.ct{font-size:12px;line-height:1.85;color:var(--c1);margin-top:11px;font-weight:300}
+.cl{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:9.5px;letter-spacing:2px;text-transform:uppercase;
+  text-decoration:none;color:var(--blue);
+  margin-top:auto;padding-top:18px;
+  transition:gap .45s cubic-bezier(.22,1,.36,1);cursor:none;
+}
+.cl:hover{gap:14px}
+
+/* column spans */
+.s12{grid-column:span 12}
+.s7{grid-column:span 7}
+.s5{grid-column:span 5}
+.s4{grid-column:span 4}
+.s3{grid-column:span 3}
+
+/* WORK card */
+.c-work{grid-column:span 7;min-height:420px}
+.ww{width:100%;height:100%;min-height:420px;overflow:hidden;position:relative}
+
+/* iframe live preview — fills card via JS-computed scale */
+.iframe-wrap{
+  width:100%;height:100%;min-height:420px;
+  overflow:hidden;position:relative;
+  background:var(--c5);
+}
+.iframe-wrap iframe{
+  width:1440px;height:900px;
+  border:none;pointer-events:none;
+  transform-origin:top left;
+  position:absolute;top:0;left:0;
+}
+.wo{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(28,34,48,.88) 0%,transparent 52%);
+  opacity:0;transition:opacity .6s cubic-bezier(.22,1,.36,1);
+  display:flex;flex-direction:column;justify-content:flex-end;padding:30px;
+}
+.card:hover .wo{opacity:1}
+.wg{font-size:8.5px;letter-spacing:3px;text-transform:uppercase;color:var(--blue);margin-bottom:7px}
+.wn{font-family:'Cormorant Garamond',serif;font-size:26px;color:#f0f2f5;font-weight:400;line-height:1.2}
+
+/* ABOUT card */
+.c-about{grid-column:span 5;min-height:200px}
+
+/* STAT */
+.c-stat{grid-column:span 4;min-height:155px}
+.sw{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:22px}
+.sn{font-family:'Cormorant Garamond',serif;font-size:58px;font-weight:300;line-height:1;color:var(--blue)}
+.su{font-size:14px;color:var(--c2)}
+.sl2{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--c2);margin-top:6px}
+
+/* SERVICE */
+.c-svc{grid-column:span 4;min-height:185px}
+.si{width:38px;height:38px;border-radius:var(--r-btn);background:rgba(119,141,169,.1);display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:16px}
+.sp{font-size:10.5px;color:var(--blue);letter-spacing:2px;margin-top:auto;padding-top:14px}
+
+/* CTA dark */
+.c-cta{grid-column:span 4;min-height:185px;background:var(--dark)}
+.c-cta .ce{color:rgba(240,242,245,.35)}
+.c-cta .ch{color:#f0f2f5;font-size:26px}
+.c-cta .cl{color:var(--blue)}
+
+/* tags */
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;padding-top:16px}
+.tag{font-size:8.5px;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;border-radius:30px;background:rgba(119,141,169,.1);color:var(--blue)}
+.tag.g{background:rgba(170,170,170,.11);color:var(--c1)}
+
+/* ── CONTACT STRIP ── */
+.contact{
+  max-width:1180px;margin:0 auto 100px;
+  width:calc(100% - 104px);
+  background:var(--dark);
+  border-radius:var(--r-card);
+  padding:60px 68px;
+  display:flex;align-items:center;justify-content:space-between;gap:40px;
+  opacity:0;transform:translateY(20px);
+  transition:opacity .8s,transform .8s;
+}
+.contact.v{opacity:1;transform:translateY(0)}
+.cs{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:rgba(240,242,245,.28);margin-bottom:14px}
+.ct2{font-family:'Cormorant Garamond',serif;font-size:clamp(34px,4vw,58px);font-weight:300;color:#f0f2f5;line-height:1.1}
+.ct2 em{font-style:italic;color:var(--blue)}
+.cm{display:inline-block;margin-top:6px;font-size:12px;color:rgba(240,242,245,.3);letter-spacing:.5px;text-decoration:none;transition:color .3s;cursor:none}
+.cm:hover{color:rgba(240,242,245,.65)}
+.cbtn{
+  flex-shrink:0;
+  background:var(--blue);color:var(--white);
+  padding:14px 40px;border-radius:var(--r-btn);
+  font-size:10.5px;letter-spacing:3px;text-transform:uppercase;
+  text-decoration:none;font-weight:400;
+  transition:all .3s;cursor:none;
+  white-space:nowrap;display:inline-block;
+}
+.cbtn:hover{background:#5a7a96;transform:translateY(-3px)}
+
+/* ── FOOTER ── */
+footer{
+  max-width:1180px;margin:0 auto;width:100%;
+  padding:48px 52px 36px;
+  border-top:1px solid rgba(119,141,169,.1);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.fl{font-family:'Cormorant Garamond',serif;font-size:17px;letter-spacing:4px;color:var(--c2);text-decoration:none}
+.fl b{color:var(--blue);font-weight:400}
+.fc{font-size:9.5px;letter-spacing:1.5px;color:var(--c3)}
+
+/* ── SAKURA ── */
+.petal{
+  position:fixed;pointer-events:none;z-index:2;
+  will-change:transform,opacity;
+  animation:petalfall linear forwards;
+}
+@keyframes petalfall{
+  0%  {opacity:0;  transform:translate3d(0,-20px,0) rotate(0deg)}
+  8%  {opacity:.18}
+  88% {opacity:.13}
+  100%{opacity:0;  transform:translate3d(var(--dx,40px),108vh,0) rotate(450deg)}
+}
+
+/* ── KEYFRAMES ── */
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:960px){
+  nav{padding:18px 22px}
+  nav ul{display:none}
+  .hero{padding:0 22px}
+  .dv{padding:0 22px;margin:56px auto 38px;width:calc(100% - 44px)}
+  .bento{padding:0 22px 72px;grid-template-columns:1fr 1fr;width:100%}
+  .c-work,.c-about,.c-cta{grid-column:1/-1}
+  .c-stat,.c-svc{grid-column:span 1}
+  .contact{width:calc(100% - 44px);padding:38px 30px;flex-direction:column;align-items:flex-start}
+  footer{padding:36px 22px 28px;flex-direction:column;gap:12px;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<div id="cu"></div>
+<div id="cu2"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="logo">WEB<b>·</b>HIKO</a>
+  <ul>
+    <li><a href="#works">Работы</a></li>
+    <li><a href="#services">Услуги</a></li>
+    <li><a href="#contact">Контакт</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="sl" id="sl"></div>
+
+  <div style="position:relative;z-index:1;max-width:680px;width:100%">
+    <div class="h-tag">Портфолио · Одностранички</div>
+    <h1 class="h-title">
+      Делаю<br>
+      <em>одностранички</em><br>
+      с душой
+
+    </h1>
+
+    <div class="h-actions">
+      <a href="#works" class="btn-main">Смотреть работы</a>
+      <a href="#contact" class="btn-ghost">Написать</a>
+    </div>
+  </div>
+</section>
+
+<!-- DIVIDER works -->
+<div class="dv" id="works">
+  <div class="dv-line"></div>
+  <span class="dv-lbl">Работы</span>
+  <div class="dv-line"></div>
+</div>
+
+<!-- BENTO -->
+<div class="bento">
+
+  <!-- WORK featured -->
+  <div class="card c-work" style="transition-delay:.04s">
+    <div class="ww">
+      <div class="iframe-wrap">
+        <iframe
+          src="https://webhiko.github.io/svetlaya-knyazhna-temnogo-roda-tom1/"
+          scrolling="no"
+          loading="lazy"
+          title="Светлая княжна тёмного рода"
+        ></iframe>
+      </div>
+      <div class="wo">
+        <div class="wg">Бояр-аниме · Одностраничник</div>
+        <div class="wn">Светлая княжна<br>тёмного рода</div>
+        <a href="https://webhiko.github.io/svetlaya-knyazhna-temnogo-roda-tom1/" target="_blank" class="cl" style="padding-top:14px">Открыть <span>→</span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="card c-about" style="transition-delay:.1s">
+    <div class="cb">
+      <div class="ce">О себе</div>
+      <div class="ch">Новичок,<br>влюблённый<br>в детали</div>
+      <div class="ct">Только начинаю путь. Создаю одностранички с вниманием к каждому пикселю и атмосфере. Стиль важнее количества.</div>
+      <div class="tags">
+        <span class="tag">HTML / CSS</span>
+        <span class="tag g">В процессе</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="card c-stat" style="transition-delay:.08s;background:rgba(119,141,169,.07)">
+    <div class="sw">
+      <div class="sn">2<span class="su">+</span></div>
+      <div class="sl2">Проекта</div>
+    </div>
+  </div>
+  <div class="card c-stat" style="transition-delay:.13s">
+    <div class="sw">
+      <div class="sn">∞</div>
+      <div class="sl2">Желания расти</div>
+    </div>
+  </div>
+  <div class="card c-stat" style="transition-delay:.18s;background:var(--c5)">
+    <div class="sw">
+      <div style="font-size:32px;color:var(--dark);opacity:.5">✦</div>
+      <div class="sl2" style="margin-top:8px">Каждый день новый навык</div>
+    </div>
+  </div>
+
+</div><!-- /bento -->
+
+<!-- DIVIDER services -->
+<div class="dv" id="services">
+  <div class="dv-line"></div>
+  <span class="dv-lbl">Услуги</span>
+  <div class="dv-line"></div>
+</div>
+
+<div class="bento" style="padding-top:0">
+
+  <!-- SVC 1 -->
+  <div class="card c-svc" style="transition-delay:.06s">
+    <div class="cb">
+      <div class="si">◈</div>
+      <div class="ce">Услуга 01</div>
+      <div class="ch" style="font-size:22px">Одностраничник под ключ</div>
+      <div class="ct">Дизайн + вёрстка + запуск. Атмосферно и чисто.</div>
+      <div class="sp">от 1 599 ₽</div>
+    </div>
+  </div>
+
+  <!-- SVC 2 -->
+  <div class="card c-svc" style="transition-delay:.12s;background:var(--c5)">
+    <div class="cb">
+      <div class="si" style="background:rgba(28,34,48,.05)">✦</div>
+      <div class="ce">Услуга 02</div>
+      <div class="ch" style="font-size:22px">Редизайн страницы</div>
+      <div class="ct">Обновляю устаревший сайт. Свежий стиль, лучше конверсия.</div>
+      <div class="sp">от 2 399 ₽</div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="card c-cta" style="transition-delay:.18s" id="contact">
+    <div class="cb">
+      <div class="ce">Начнём?</div>
+      <div class="ch">Обсудим<br>ваш проект</div>
+      <a href="mailto:hello@webhiko.ru" class="cl">Написать <span>→</span></a>
+    </div>
+  </div>
+
+</div>
+
+<!-- CONTACT STRIP -->
+<div class="contact">
+  <div>
+    <div class="cs">Связаться</div>
+    <div class="ct2">Есть идея?<br><em>Расскажите.</em></div>
+    <a href="mailto:hello@webhiko.ru" class="cm">hello@webhiko.ru</a>
+  </div>
+  <a href="mailto:hello@webhiko.ru" class="cbtn">Написать →</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="fl">WEB<b>·</b>HIKO</a>
+  <span class="fc">© 2025 — Портфолио в разработке</span>
+</footer>
+
+<script>
+// cursor
+const cu=document.getElementById('cu'),cu2=document.getElementById('cu2');
+let mx=0,my=0,tx=0,ty=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cu.style.left=mx-3.5+'px';cu.style.top=my-3.5+'px';
+});
+(function loop(){
+  tx+=(mx-tx)*.1;ty+=(my-ty)*.1;
+  cu2.style.left=tx-12+'px';cu2.style.top=ty-12+'px';
+  requestAnimationFrame(loop);
+})();
+document.querySelectorAll('a,button,.card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cu.style.transform='scale(2.8)';cu2.style.borderColor='var(--blue)'});
+  el.addEventListener('mouseleave',()=>{cu.style.transform='scale(1)';cu2.style.borderColor='var(--c3)'});
+});
+
+// iframe scale — fit 1440px source into actual card width
+function scaleIframes(){
+  document.querySelectorAll('.iframe-wrap').forEach(wrap=>{
+    const iframe=wrap.querySelector('iframe');
+    if(!iframe) return;
+    const scaleX = wrap.offsetWidth / 1440;
+    const scaleY = wrap.offsetHeight / 900;
+    const scale = Math.max(scaleX, scaleY);
+    iframe.style.transform = `scale(${scale})`;
+  });
+}
+scaleIframes();
+window.addEventListener('resize', scaleIframes);
+// also run after card becomes visible
+setTimeout(scaleIframes, 800);
+const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('v')}),{threshold:.06});
+document.querySelectorAll('.card,.dv,.contact').forEach(el=>io.observe(el));
+
+// nav
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('s',scrollY>36));
+
+// speed lines hero
+(function(){
+  const sl=document.getElementById('sl');
+  for(let i=0;i<16;i++){
+    const s=document.createElement('span');
+    s.style.cssText=`top:${8+Math.random()*84}%;left:${Math.random()*55}%;width:${28+Math.random()*45}%;animation-delay:${Math.random()*4.5}s;animation-duration:${3+Math.random()*3.5}s`;
+    sl.appendChild(s);
+  }
+})();
+
+// ── sakura petals — GPU-accelerated, no stars ──
+// pre-render one petal to a data-uri so no SVG parse per element
+const _C=document.createElement('canvas');_C.width=40;_C.height=50;
+const _X=_C.getContext('2d');
+_X.beginPath();
+_X.moveTo(20,2);_X.bezierCurveTo(32,2,34,12,34,21);
+_X.bezierCurveTo(34,32,26,38,20,48);
+_X.bezierCurveTo(14,38,6,32,6,21);
+_X.bezierCurveTo(6,12,8,2,20,2);
+_X.closePath();
+_X.fillStyle='rgba(119,141,169,0.55)';_X.fill();
+_X.beginPath();
+_X.moveTo(20,8);_X.bezierCurveTo(27,8,29,14,29,21);
+_X.bezierCurveTo(29,29,24,34,20,42);
+_X.bezierCurveTo(16,34,11,29,11,21);
+_X.bezierCurveTo(11,14,13,8,20,8);
+_X.closePath();
+_X.fillStyle='rgba(160,185,204,0.3)';_X.fill();
+const PETAL_URI=_C.toDataURL();
+
+function spawnPetal(){
+  const p=document.createElement('img');
+  p.src=PETAL_URI;
+  p.className='petal';
+  const sz = 9+Math.random()*9;
+  const dur = 16+Math.random()*12;
+  const dx  = (Math.random()-.4)*90;
+  p.width=sz; p.height=sz*1.25;
+  p.style.cssText=`left:${Math.random()*100}vw;top:-30px;animation-duration:${dur}s;`;
+  p.style.setProperty('--dx',dx+'px');
+  document.body.appendChild(p);
+  setTimeout(()=>p.remove(),(dur+1)*1000);
+}
+
+// max ~8 petals alive at once — smooth without overload
+let _petalCount=0;
+function maybeSpawn(){
+  if(_petalCount<8){_petalCount++;spawnPetal();setTimeout(()=>_petalCount--,28000);}
+}
+setInterval(maybeSpawn,2800);
+[100,800,1600,2600,3800].forEach(d=>setTimeout(maybeSpawn,d));
+</script>
+</body>
+</html>
